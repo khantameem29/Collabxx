@@ -136,6 +136,20 @@ Errors always look like `{ "message": "..." }` with a matching HTTP status
 
 ---
 
+## Free online demo (Render)
+
+The repo includes `render.yaml`, so hosting takes a few clicks and costs nothing:
+
+1. Sign in at [render.com](https://render.com) with GitHub.
+2. Click **New → Blueprint**, pick this repository, then click **Apply**.
+3. Wait about 2 minutes. Render gives you a URL like `https://collabxx-xxxx.onrender.com`.
+
+It's the same single bundled file you run locally: no database to provision, nothing to
+expire. On the free plan the service sleeps after 15 idle minutes; the first visit after
+that takes about 50 seconds while it wakes, and it reloads the demo data. Demo login: `tameem@collabxx.dev` / `demo123`.
+
+---
+
 ## Development
 
 ```bash

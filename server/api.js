@@ -6,7 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { hashPassword, verifyPassword, signToken, verifyToken } = require('./security');
 
-module.exports = function createApi({ db, secret, uploadsDir, io }) {
+module.exports = function createApi({ db, secret, uploadsDir, io, basePath = '' }) {
   const r = express.Router();
   const TOKEN_TTL = 60 * 60 * 24 * 30; // 30 days
 
@@ -131,7 +131,7 @@ module.exports = function createApi({ db, secret, uploadsDir, io }) {
     }),
     limits: { fileSize: 25 * 1024 * 1024 },
   });
-  const fileUrl = (f) => `/uploads/${f.filename}`;
+  const fileUrl = (f) => `${basePath}/uploads/${f.filename}`;
 
   // =====================================================================
   // AUTH

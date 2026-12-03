@@ -9,9 +9,12 @@
     "dev": "node --watch server/index.js --no-open",
     "reset": "node server/index.js --reset",
     "build": "esbuild server/index.js --bundle --platform=node --target=node18 --minify --legal-comments=none --external:bufferutil --external:utf-8-validate --outfile=dist/server.cjs",
-    "test": "node tests/smoke.test.js"
+    "test": "node tests/smoke.test.js",
+    "build:demo": "node demo/build.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "multer": "^2.0.2",
@@ -20,5 +23,9 @@
   "devDependencies": {
     "esbuild": "^0.25.0",
     "socket.io-client": "^4.8.1"
+  },
+  "demo": {
+    "login": "tameem@collabxx.dev",
+    "password": "demo123"
   }
 }

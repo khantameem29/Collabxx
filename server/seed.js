@@ -11,7 +11,7 @@ const at = (offsetDays, hour = 10) => {
   return d.toISOString();
 };
 
-module.exports = function seed(db, uploadsDir) {
+module.exports = function seed(db, uploadsDir, basePath = '') {
   for (const c of ['users', 'universities', 'waitlist', 'projects', 'tasks', 'messages', 'files', 'hackathons', 'teams', 'submissions', 'scores'])
     db[c].remove(() => true);
 
@@ -108,7 +108,7 @@ module.exports = function seed(db, uploadsDir) {
   fs.mkdirSync(uploadsDir, { recursive: true });
   const fname = 'seed-api-notes.md';
   fs.writeFileSync(path.join(uploadsDir, fname), '# Campus Connect API notes\n\n- Auth: JWT (Bearer token)\n- Real-time: Socket.io rooms per project\n- Files: stored per project, 25 MB limit\n');
-  db.files.insert({ project: campus._id, originalName: 'api-notes.md', filename: fname, url: `/uploads/${fname}`, size: fs.statSync(path.join(uploadsDir, fname)).size, mimeType: 'text/markdown', uploadedBy: tameem._id, createdAt: at(-4) });
+  db.files.insert({ project: campus._id, originalName: 'api-notes.md', filename: fname, url: `${basePath}/uploads/${fname}`, size: fs.statSync(path.join(uploadsDir, fname)).size, mimeType: 'text/markdown', uploadedBy: tameem._id, createdAt: at(-4) });
 
   // ---- hackathons ----
   const prizes = [

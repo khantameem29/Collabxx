@@ -8,6 +8,8 @@ climb a merit leaderboard.
 that expires. Clone it, double-click `start.bat` (or run `./start.sh`) and it opens in
 the browser with demo data already loaded.
 
+**▶ Live demo: [khantameem29.github.io/collabxx/](https://khantameem29.github.io/collabxx/)**: log in with `tameem@collabxx.dev` / `demo123`.
+
 ---
 
 ## Quick start
@@ -136,9 +138,23 @@ Errors always look like `{ "message": "..." }` with a matching HTTP status
 
 ---
 
-## Free online demo (Render)
+## How the live demo works (no server to expire)
 
-The repo includes `render.yaml`, so hosting takes a few clicks and costs nothing:
+The hosted demo is static files on GitHub Pages, but it runs **this repo's real backend code**:
+
+1. `demo/build.js` bundles `server/api.js`, `server/seed.js` and the rest of `server/` into a **service worker** with esbuild. Small stand-ins replace the Node-only parts: an Express-style router, an `fs` kept in memory and saved to IndexedDB, and a pure-JS SHA-256 for password hashing and JWTs.
+2. The service worker intercepts the front end's `/collabxx/api/*` requests and answers them locally, so the React app can't tell it isn't talking to a server.
+3. Each visitor gets their own demo data in their browser, and it survives reloads. The **reset data** link in the demo badge restores the original demo data.
+
+Real-time chat, typing indicators and presence work between tabs of the same browser: open the project chat in two tabs. Socket.io's client is swapped for a small stand-in (`demo/demo-io.js`) that sends the same events to the service worker with `postMessage`; the service worker passes them to the unchanged `server/realtime.js`. Uploads are stored in IndexedDB too.
+
+Rebuild it with `npm run build:demo`. Output goes to `demo-dist/collabxx/`; copy that folder to any static host.
+
+---
+
+## Optional: host the full server (Render)
+
+To run the real Node server online instead of the in-browser demo, the repo includes `render.yaml`:
 
 1. Sign in at [render.com](https://render.com) with GitHub.
 2. Click **New → Blueprint**, pick this repository, then click **Apply**.

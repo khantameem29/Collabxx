@@ -1,0 +1,108 @@
+/* Light ("day") theme for Collabxx.
+   The compiled stylesheet only has dark colors, so the theme toggle (which adds or
+   removes the "dark" class on <html>) changed nothing on screen. Everything below
+   applies only when <html> does NOT have the "dark" class. */
+
+html:not(.dark) { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+html:not(.dark) body { background-color: #f4f6fb; color: #1e293b; }
+html:not(.dark) ::-webkit-scrollbar-track { background-color: #eef1f6; }
+html:not(.dark) ::-webkit-scrollbar-thumb { background-color: #cbd5e1; }
+
+/* ---- surfaces (navy palette) ---- */
+html:not(.dark) .bg-navy-900 { background-color: #f4f6fb; }
+html:not(.dark) .bg-navy-900\/80 { background-color: rgba(244, 246, 251, .85); }
+html:not(.dark) .bg-navy-800 { background-color: #eef1f6; }
+html:not(.dark) .bg-navy-700 { background-color: #ffffff; }
+html:not(.dark) .bg-navy-700\/50 { background-color: rgba(255, 255, 255, .6); }
+html:not(.dark) .bg-navy-700\/80 { background-color: rgba(255, 255, 255, .85); }
+html:not(.dark) .bg-navy-600 { background-color: #eef2f7; }
+html:not(.dark) .bg-navy-600\/20 { background-color: rgba(226, 232, 240, .35); }
+html:not(.dark) .bg-navy-600\/30 { background-color: rgba(226, 232, 240, .5); }
+html:not(.dark) .bg-navy-600\/40 { background-color: rgba(226, 232, 240, .65); }
+html:not(.dark) .bg-navy-500 { background-color: #e2e8f0; }
+html:not(.dark) .hover\:bg-navy-600:hover { background-color: #eef2f7; }
+html:not(.dark) .hover\:bg-navy-600\/20:hover { background-color: rgba(226, 232, 240, .35); }
+html:not(.dark) .hover\:bg-navy-600\/30:hover { background-color: rgba(226, 232, 240, .5); }
+html:not(.dark) .hover\:bg-navy-600\/40:hover { background-color: rgba(226, 232, 240, .65); }
+html:not(.dark) .hover\:bg-navy-700\/50:hover { background-color: rgba(241, 245, 249, .9); }
+
+html:not(.dark) .border-navy-400 { border-color: #cbd5e1; }
+html:not(.dark) .border-navy-500 { border-color: #e2e8f0; }
+html:not(.dark) .border-navy-500\/50 { border-color: rgba(226, 232, 240, .8); }
+html:not(.dark) .border-navy-700 { border-color: #e2e8f0; }
+html:not(.dark) .divide-navy-500 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0; }
+html:not(.dark) .ring-navy-500 { --tw-ring-color: #e2e8f0; }
+html:not(.dark) .ring-navy-700 { --tw-ring-color: #ffffff; }
+html:not(.dark) .ring-navy-900 { --tw-ring-color: #f4f6fb; }
+html:not(.dark) .ring-offset-navy-700 { --tw-ring-offset-color: #ffffff; }
+html:not(.dark) .focus\:ring-offset-navy-900:focus { --tw-ring-offset-color: #f4f6fb; }
+
+/* ---- components ---- */
+html:not(.dark) .glass,
+html:not(.dark) .glass-hover {
+  background: rgba(255, 255, 255, .78);
+  border-color: rgba(203, 213, 225, .7);
+  --tw-shadow: 0 8px 32px rgba(15, 23, 42, .08);
+}
+html:not(.dark) .glass-hover:hover { background: rgba(255, 255, 255, .95); border-color: rgba(59, 130, 246, .35); }
+html:not(.dark) .card { background-color: #ffffff; border-color: #e2e8f0; }
+html:not(.dark) .input { background-color: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+html:not(.dark) .input::placeholder { color: #94a3b8; }
+html:not(.dark) .placeholder-gray-600::placeholder { color: #94a3b8; }
+html:not(.dark) .btn-secondary { background-color: #ffffff; border-color: #cbd5e1; color: #1e293b; }
+html:not(.dark) .btn-secondary:hover { background-color: #f1f5f9; }
+html:not(.dark) .btn-ghost { color: #475569; }
+html:not(.dark) .btn-ghost:hover { background-color: #eef2f7; color: #0f172a; }
+html:not(.dark) .btn-danger:hover { color: #b91c1c; }
+html:not(.dark) .sidebar-link { color: #475569; }
+html:not(.dark) .sidebar-link:hover { background-color: #eef2f7; color: #0f172a; }
+html:not(.dark) .sidebar-link.active { color: #2563eb; }
+html:not(.dark) .priority-low { color: #047857; }
+html:not(.dark) .priority-medium { color: #b45309; }
+html:not(.dark) .priority-high { color: #b91c1c; }
+html:not(.dark) .shadow-glass { --tw-shadow: 0 8px 32px rgba(15, 23, 42, .08); }
+
+/* ---- text: grays flip, light tints get darker so they read on white ---- */
+html:not(.dark) .text-white { color: #0f172a; }
+html:not(.dark) .text-gray-100 { color: #0f172a; }
+html:not(.dark) .text-gray-200 { color: #1e293b; }
+html:not(.dark) .text-gray-300 { color: #334155; }
+html:not(.dark) .text-gray-400 { color: #475569; }
+html:not(.dark) .text-gray-500 { color: #64748b; }
+html:not(.dark) .text-gray-600 { color: #94a3b8; }
+html:not(.dark) .text-gray-700 { color: #cbd5e1; }
+html:not(.dark) .hover\:text-gray-200:hover,
+html:not(.dark) .hover\:text-gray-300:hover,
+html:not(.dark) .group:hover .group-hover\:text-white { color: #0f172a; }
+
+html:not(.dark) .text-blue-300, html:not(.dark) .hover\:text-blue-300:hover { color: #1d4ed8; }
+html:not(.dark) .text-blue-400, html:not(.dark) .hover\:text-blue-400:hover,
+html:not(.dark) .group:hover .group-hover\:text-blue-400 { color: #2563eb; }
+html:not(.dark) .text-purple-300, html:not(.dark) .hover\:text-purple-300:hover { color: #6d28d9; }
+html:not(.dark) .text-purple-400 { color: #7c3aed; }
+html:not(.dark) .text-emerald-400, html:not(.dark) .hover\:text-emerald-400:hover { color: #059669; }
+html:not(.dark) .text-yellow-200, html:not(.dark) .text-yellow-300 { color: #854d0e; }
+html:not(.dark) .text-yellow-400, html:not(.dark) .hover\:text-yellow-400:hover { color: #a16207; }
+html:not(.dark) .text-amber-400 { color: #b45309; }
+html:not(.dark) .text-red-400, html:not(.dark) .hover\:text-red-400:hover { color: #dc2626; }
+html:not(.dark) .text-orange-400 { color: #c2410c; }
+
+/* white text stays white on solid colored backgrounds (buttons, avatars, badges) */
+html:not(.dark) :is(.btn-primary, .bg-gradient-primary, [class*="bg-gradient-to-"],
+  .bg-blue-400, .bg-blue-500, .bg-blue-600, .bg-purple-500, .bg-indigo-500, .bg-emerald-400, .bg-emerald-500,
+  .bg-red-400, .bg-red-500, .bg-rose-500, .bg-orange-500, .bg-amber-400, .bg-amber-500, .bg-amber-700,
+  .bg-yellow-500, .bg-cyan-500, .bg-gray-400, .bg-gray-500, .bg-black\/60, .bg-black\/70) :is(.text-white, .text-gray-100, .text-gray-200),
+html:not(.dark) :is(.btn-primary, .bg-gradient-primary, [class*="bg-gradient-to-"],
+  .bg-blue-400, .bg-blue-500, .bg-blue-600, .bg-purple-500, .bg-indigo-500, .bg-emerald-400, .bg-emerald-500,
+  .bg-red-400, .bg-red-500, .bg-rose-500, .bg-orange-500, .bg-amber-400, .bg-amber-500, .bg-amber-700,
+  .bg-yellow-500, .bg-cyan-500, .bg-gray-400, .bg-gray-500).text-white { color: #ffffff; }
+
+/* toast notifications (their colors are set inline) */
+html:not(.dark) div:has(> div[role="status"]) {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .12) !important;
+}

@@ -6,7 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { hashPassword, verifyPassword, signToken, verifyToken } = require('./security');
 
-module.exports = function createApi({ db, secret, uploadsDir, io, basePath = '' }) {
+module.exports = function createApi({ db, secret, uploadsDir, io, basePath = '', google = {}, demoGoogleEmail = 'tameem@collabxx.dev' }) {
   const r = express.Router();
   const TOKEN_TTL = 60 * 60 * 24 * 30; // 30 days
 
@@ -186,9 +186,77 @@ module.exports = function createApi({ db, secret, uploadsDir, io, basePath = '' 
     res.json({ token: tokenFor(u), user: pubUser(u) });
   }));
 
-  // Google sign-in needs Google OAuth credentials and internet; offline we send the
-  // user back to the app's callback page with an error, which the UI handles.
-  r.get('/auth/google', (_req, res) => res.redirect('/auth/callback?error=google_not_configured'));
+  // ---- Google sign-in ----
+  // With GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET set, this is the standard OAuth 2.0
+  // authorization-code flow: redirect to Google, exchange the code server-side, then
+  // find or create the user by email. Without credentials (offline, or the hosted
+  // in-browser demo) there is no Google to talk to, so "Continue with Google" opens a
+  // small demo sign-in page instead: enter any email to sign in or create an account.
+  const googleOn = !!(google.clientId && google.clientSecret);
+  const googleRedirect = (req) => `${google.publicUrl || `${req.protocol}://${req.get('host')}`}${basePath}/api/auth/google/callback`;
+  const toCallback = (res, q) => res.redirect(`/auth/callback?${new URLSearchParams(q)}`);
+  const blankMerit = () => ({ projectCompletions: 0, tasksCompleted: 0, hackathonParticipations: 0, hackathonWins: 0 });
+  const findOrCreate = ({ email, name, googleId = null, avatar = null }) => {
+    let u = db.users.findOne((x) => x.email === email);
+    if (!u) {
+      u = db.users.insert({
+        name: name || email.split('@')[0], email, password: null, googleId, role: 'student', avatar, bio: '', skills: [],
+        university: null, waitlistStatus: 'approved', isActive: true, meritScore: 0, meritBreakdown: blankMerit(),
+      });
+    }
+    if (u.isActive === false) return null;
+    db.users.update(u, { ...(googleId ? { googleId } : {}), lastLogin: new Date().toISOString() });
+    return u;
+  };
+
+  r.get('/auth/google', (req, res) => {
+    if (!googleOn) return res.redirect('/api/auth/google/demo');
+    const q = new URLSearchParams({ client_id: google.clientId, redirect_uri: googleRedirect(req), response_type: 'code', scope: 'openid email profile', prompt: 'select_account' });
+    res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${q}`);
+  });
+
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const demoPage = (error = '', email = '', name = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Collabxx</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#0b1120;color:#cbd5e1;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.card{width:100%;max-width:400px;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:28px}
+h1{margin:0 0 6px;color:#fff;font-size:20px}p{margin:0 0 18px;color:#94a3b8;font-size:14px}
+label{display:block;margin:14px 0 6px;font-size:13px;color:#cbd5e1}input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0b1120;color:#fff;font-size:15px}
+input:focus{outline:2px solid #3b82f6;border-color:transparent}button{width:100%;margin-top:20px;padding:12px;border:0;border-radius:10px;background:#3b82f6;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.err{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#3b1219;color:#fca5a5;font-size:13px}.alt{display:block;margin-top:16px;text-align:center;color:#93c5fd;font-size:13px;text-decoration:none}
+</style></head><body><form class="card" method="get" action="${basePath}/api/auth/google/demo/continue">
+<h1>Sign in with your email</h1><p>Demo mode: Google sign-in needs Google OAuth keys, so here you can use any email address. A new email creates your account automatically.</p>
+${error ? `<div class="err">${esc(error)}</div>` : ''}
+<label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" placeholder="you@gmail.com" value="${esc(email)}" autofocus>
+<label for="name">Your name <span style="color:#64748b">(for new accounts)</span></label><input id="name" name="name" autocomplete="name" placeholder="e.g. Tameem Khan" value="${esc(name)}">
+<button type="submit">Continue</button><a class="alt" href="${basePath}/api/auth/google/demo/continue?email=${encodeURIComponent(demoGoogleEmail)}">Use the demo account (${esc(demoGoogleEmail)})</a>
+<a class="alt" href="${basePath}/login" style="margin-top:8px;color:#64748b">Back to sign in</a></form></body></html>`;
+
+  r.get('/auth/google/demo', (_req, res) => (googleOn ? res.redirect('/api/auth/google') : res.send(demoPage())));
+  r.get('/auth/google/demo/continue', (req, res) => {
+    if (googleOn) return res.redirect('/api/auth/google');
+    const email = String(req.query.email || '').trim().toLowerCase();
+    const name = String(req.query.name || '').trim().slice(0, 80);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).send(demoPage('Please enter a valid email address.', email, name));
+    const u = findOrCreate({ email, name });
+    if (!u) return res.status(403).send(demoPage('This account has been deactivated.', email, name));
+    toCallback(res, { token: tokenFor(u) });
+  });
+
+  r.get('/auth/google/callback', wrap(async (req, res) => {
+    if (!googleOn || !req.query.code) return toCallback(res, { error: req.query.error || 'google_failed' });
+    const tok = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ code: req.query.code, client_id: google.clientId, client_secret: google.clientSecret, redirect_uri: googleRedirect(req), grant_type: 'authorization_code' }),
+    }).then((x) => x.json());
+    if (!tok.access_token) return toCallback(res, { error: 'google_failed' });
+    const info = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${tok.access_token}` } }).then((x) => x.json());
+    if (!info.email || info.email_verified === false) return toCallback(res, { error: 'google_failed' });
+    const u = findOrCreate({ email: String(info.email).toLowerCase(), name: info.name, googleId: info.sub, avatar: info.picture || null });
+    if (!u) return toCallback(res, { error: 'account_deactivated' });
+    toCallback(res, { token: tokenFor(u) });
+  }));
 
   r.get('/auth/me', auth, (req, res) => res.json(pubUser(req.user)));
 
@@ -203,7 +271,8 @@ module.exports = function createApi({ db, secret, uploadsDir, io, basePath = '' 
 
   r.put('/auth/password', auth, wrap((req, res) => {
     const { currentPassword, newPassword } = req.body || {};
-    if (!verifyPassword(currentPassword, req.user.password)) return fail(res, 400, 'Current password is incorrect');
+    // accounts made with "Continue with Google" have no password yet: they can set one without a current password
+    if (req.user.password && !verifyPassword(currentPassword, req.user.password)) return fail(res, 400, 'Current password is incorrect');
     if (!newPassword || String(newPassword).length < 6) return fail(res, 400, 'Password must be at least 6 characters');
     db.users.update(req.user, { password: hashPassword(newPassword) });
     res.json({ message: 'Password updated' });

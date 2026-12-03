@@ -58,7 +58,7 @@ function createResponse(base) {
     done: new Promise((r) => (resolve = r)),
     status(c) { res.statusCode = c; return res; },
     json(obj) { return finish(new Response(JSON.stringify(obj), { status: res.statusCode, headers: { 'Content-Type': 'application/json' } })); },
-    send(body) { return finish(new Response(body, { status: res.statusCode })); },
+    send(body) { return finish(new Response(body, { status: res.statusCode, headers: typeof body === 'string' ? { 'Content-Type': 'text/html; charset=utf-8' } : {} })); },
     sendStatus(c) { res.statusCode = c; return finish(new Response(null, { status: c })); },
     redirect(url) { return finish(Response.redirect(new URL(url.startsWith('/') ? base + url : url, self.location.origin).href, 302)); },
   };

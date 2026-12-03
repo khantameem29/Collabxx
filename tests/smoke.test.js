@@ -235,6 +235,33 @@ const login = async (email, password) => (await ok('POST', '/auth/login', { body
       assert.equal((await call('GET', `/projects/${project._id}`, { token: tameem })).status, 404);
     });
 
+    await step('Continue with Google: sign in with any email (demo mode without Google keys)', async () => {
+      const go = async (url) => {
+        const r = await fetch(BASE + url, { redirect: 'manual' });
+        return { status: r.status, loc: r.headers.get('location') && new URL(r.headers.get('location'), BASE), html: r.status === 200 || r.status === 400 ? await r.text() : '' };
+      };
+      const start = await go('/api/auth/google');
+      assert.equal(start.status, 302);
+      assert.equal(start.loc.pathname, '/api/auth/google/demo');
+      assert.ok((await go('/api/auth/google/demo')).html.includes('Sign in with your email'));
+      const tokenOf = async (q) => {
+        const r = await go('/api/auth/google/demo/continue?' + new URLSearchParams(q));
+        assert.equal(r.status, 302);
+        assert.equal(r.loc.pathname, '/auth/callback');
+        return r.loc.searchParams.get('token');
+      };
+      const mine = await tokenOf({ email: 'My.Personal@Gmail.com', name: 'Tameem Personal' });
+      const me = await ok('GET', '/auth/me', { token: mine });
+      assert.equal(me.email, 'my.personal@gmail.com');
+      assert.equal(me.name, 'Tameem Personal');
+      const again = await ok('GET', '/auth/me', { token: await tokenOf({ email: 'my.personal@gmail.com' }) });
+      assert.equal(again._id, me._id, 'same email signs in to the same account');
+      assert.equal((await ok('GET', '/auth/me', { token: await tokenOf({ email: 'tameem@collabxx.dev' }) })).name, 'Tameem Khan');
+      assert.equal((await go('/api/auth/google/demo/continue?email=not-an-email')).status, 400);
+      await ok('PUT', '/auth/password', { token: mine, body: { currentPassword: '', newPassword: 'mypass1' } });
+      assert.ok((await ok('POST', '/auth/login', { body: { email: 'my.personal@gmail.com', password: 'mypass1' } })).token, 'can then log in with email + password');
+    });
+
     await step('data survives a restart', async () => {
       await new Promise((r) => setTimeout(r, 400));
       const db = JSON.parse(fs.readFileSync(path.join(dataDir, 'db.json'), 'utf8'));

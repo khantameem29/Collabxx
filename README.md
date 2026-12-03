@@ -138,13 +138,25 @@ Errors always look like `{ "message": "..." }` with a matching HTTP status
 
 ---
 
+## Signing in with Google / any email
+
+- **Demo mode (default):** "Continue with Google" opens a small sign-in page where you
+  enter **any email**. A new email creates an account on the spot; the same email
+  signs back in to it. You can then set a password in Settings to also log in with
+  email + password. Normal **Register** with any email works too.
+- **Real Google sign-in:** create an OAuth client in Google Cloud Console (type *Web
+  application*, redirect URI `http://localhost:3000/api/auth/google/callback`), then start
+  the server with `GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=… npm start`. The server then
+  runs the standard OAuth 2.0 authorization-code flow (`server/api.js`, `/auth/google`).
+  Set `PUBLIC_URL` if the app is served from another address.
+
 ## How the live demo works (no server to expire)
 
 The hosted demo is static files on GitHub Pages, but it runs **this repo's real backend code**:
 
 1. `demo/build.js` bundles `server/api.js`, `server/seed.js` and the rest of `server/` into a **service worker** with esbuild. Small stand-ins replace the Node-only parts: an Express-style router, an `fs` kept in memory and saved to IndexedDB, and a pure-JS SHA-256 for password hashing and JWTs.
 2. The service worker intercepts the front end's `/collabxx/api/*` requests and answers them locally, so the React app can't tell it isn't talking to a server.
-3. Each visitor gets their own demo data in their browser, and it survives reloads. The **reset data** link in the demo badge restores the original demo data.
+3. Each visitor gets their own demo data in their browser, and it survives reloads. After one visit the demo also **works offline**, and it can be added to a phone's home screen like an app (iPhone: Safari → Share → *Add to Home Screen*). The **reset data** link in the demo badge restores the original demo data.
 
 Real-time chat, typing indicators and presence work between tabs of the same browser: open the project chat in two tabs. Socket.io's client is swapped for a small stand-in (`demo/demo-io.js`) that sends the same events to the service worker with `postMessage`; the service worker passes them to the unchanged `server/realtime.js`. Uploads are stored in IndexedDB too.
 

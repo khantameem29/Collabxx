@@ -31,7 +31,8 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: true, credentials: true } });
 
-const api = createApi({ db, secret: loadSecret(DATA_DIR), uploadsDir: UPLOADS_DIR, io });
+const google = { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET, publicUrl: process.env.PUBLIC_URL };
+const api = createApi({ db, secret: loadSecret(DATA_DIR), uploadsDir: UPLOADS_DIR, io, google });
 attachRealtime(io, { db, ...api });
 
 app.disable('x-powered-by');

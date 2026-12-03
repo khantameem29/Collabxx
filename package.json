@@ -26,6 +26,8 @@
   },
   "demo": {
     "login": "tameem@collabxx.dev",
-    "password": "demo123"
+    "password": "demo123",
+    "name": "Collabxx",
+    "color": "#0B0F1A"
   }
 }
